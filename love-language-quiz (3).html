@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Your Love Language?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #C1526B;
+    --rose-light: #F5D6DE;
+    --rose-dark: #8B3249;
+    --cream: #FDF8F0;
+    --warm: #F2E9D8;
+    --charcoal: #2C2420;
+    --muted: #8A7A72;
+    --white: #FFFFFF;
+    --selected: #C1526B;
+    --border: rgba(193,82,107,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    padding: 0;
+  }
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* INTRO SCREEN */
+  #intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    text-align: center;
+    background: linear-gradient(160deg, #FDF0F3 0%, var(--cream) 60%);
+  }
+  .heart-bg {
+    font-size: 72px;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 12px rgba(193,82,107,0.3));
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  #intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    line-height: 1.2;
+    color: var(--rose-dark);
+    margin-bottom: 12px;
+  }
+  #intro p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    max-width: 320px;
+  }
+  .start-btn {
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .start-btn:hover { background: var(--rose-dark); transform: translateY(-1px); }
+  .start-btn, .next-btn, .retake-btn {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .tag-line {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* QUIZ SCREEN */
+  #quiz { display: none; min-height: 100vh; flex-direction: column; }
+  .quiz-header {
+    padding: 20px 24px 12px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .q-counter {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .hearts-row { display: flex; gap: 4px; }
+  .h-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--rose-light);
+    transition: background 0.3s;
+  }
+  .h-dot.filled { background: var(--rose); }
+  .progress-bar {
+    height: 3px;
+    background: var(--rose-light);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose-light), var(--rose));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .quiz-body {
+    flex: 1;
+    padding: 28px 24px 100px;
+    overflow-y: auto;
+  }
+  .question-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+  .pick-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--white);
+    border: 1.5px solid rgba(193,82,107,0.15);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+    width: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .option-btn:hover { border-color: var(--rose); background: #FFF5F7; }
+  .option-btn.selected {
+    border-color: var(--rose);
+    background: #FFF5F7;
+  }
+  .option-btn.selected::after {
+    content: '♥';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--rose);
+    font-size: 14px;
+  }
+  .opt-letter {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--rose-light);
+    color: var(--rose);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.18s;
+  }
+  .option-btn.selected .opt-letter {
+    background: var(--rose);
+    color: white;
+  }
+  .quiz-footer {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    padding: 16px 24px 28px;
+    background: var(--cream);
+    border-top: 1px solid var(--border);
+  }
+  .next-btn {
+    width: 100%;
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .next-btn.active { opacity: 1; pointer-events: all; }
+  .next-btn.active:hover { background: var(--rose-dark); }
+
+  /* RESULT SCREEN */
+  #result { display: none; padding: 0; }
+  .result-card {
+    max-width: 430px;
+    margin: 0 auto;
+    background: var(--white);
+    min-height: 100vh;
+    position: relative;
+  }
+  .result-hero {
+    background: linear-gradient(140deg, #FDE8EE, #F5D6DE);
+    padding: 40px 28px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(193,82,107,0.1);
+  }
+  .result-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -30px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(193,82,107,0.08);
+  }
+  .result-emoji { font-size: 56px; margin-bottom: 12px; }
+  .result-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--rose);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .result-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: var(--rose-dark);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .result-tagline {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .score-bars {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .score-bars h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--charcoal);
+    margin-bottom: 16px;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .score-ll-name { font-size: 12px; color: var(--muted); width: 90px; flex-shrink: 0; }
+  .score-bar { flex: 1; height: 6px; background: var(--rose-light); border-radius: 3px; overflow: hidden; }
+  .score-fill { height: 100%; background: var(--rose); border-radius: 3px; transition: width 0.8s ease; }
+  .score-fill.top { background: linear-gradient(90deg, #C1526B, #E8829A); }
+  .score-num { font-size: 12px; color: var(--rose); font-weight: 500; width: 24px; text-align: right; }
+  .result-section {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--charcoal);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-section p {
+    font-size: 14px;
+    color: #4A3C36;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .examples-list { list-style: none; }
+  .examples-list li {
+    font-size: 13px;
+    color: #4A3C36;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+  }
+  .examples-list li:last-child { border-bottom: none; }
+  .ex-dot { color: var(--rose); flex-shrink: 0; font-size: 16px; line-height: 1.3; }
+  .screenshot-note {
+    background: var(--warm);
+    margin: 20px 28px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .retake-btn {
+    display: block;
+    margin: 0 28px 32px;
+    background: transparent;
+    border: 1.5px solid var(--rose);
+    color: var(--rose);
+    border-radius: 50px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    width: calc(100% - 56px);
+  }
+  .retake-btn:hover { background: var(--rose); color: white; }
+  .share-footer {
+    background: linear-gradient(140deg, #FDE8EE, #F5D6DE);
+    padding: 20px 28px;
+    text-align: center;
+  }
+  .share-footer p { font-size: 12px; color: var(--rose-dark); margin-bottom: 4px; }
+  .share-url { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="heart-bg">💗</div>
+  <h1>What's Your Love Language?</h1>
+  <p>20 questions to discover how you give and receive love — and what makes you feel truly seen.</p>
+  <button class="start-btn" id="start-btn">Begin the Quiz</button>
+  <p class="tag-line">Pick up to 2 answers per question</p>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-header">
+    <div class="progress-row">
+      <span class="q-counter" id="q-counter">Question 1 of 20</span>
+      <div class="hearts-row" id="hearts-row"></div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:5%"></div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <p class="question-title" id="q-title"></p>
+    <p class="pick-hint">Choose up to 2 that feel most like you</p>
+    <div class="options-list" id="options-list"></div>
+  </div>
+  <div class="quiz-footer">
+    <button class="next-btn" id="next-btn">Next →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result">
+  <div class="result-card" id="result-card">
+    <div class="result-hero">
+      <div class="result-emoji" id="res-emoji"></div>
+      <div class="result-label">Your Love Language</div>
+      <div class="result-name" id="res-name"></div>
+      <div class="result-tagline" id="res-tagline"></div>
+    </div>
+    <div class="score-bars">
+      <h3>Your Love Profile</h3>
+      <div id="score-bars-inner"></div>
+    </div>
+    <div class="result-section">
+      <h3>💌 What this means for you</h3>
+      <p id="res-meaning"></p>
+    </div>
+    <div class="result-section">
+      <h3>🎁 How someone can love you well</h3>
+      <ul class="examples-list" id="res-examples"></ul>
+    </div>
+    <div class="screenshot-note">
+      📸 Screenshot this page to share your love language with a partner or friend!
+    </div>
+    <button class="retake-btn" id="retake-btn">Retake the Quiz</button>
+    <div class="share-footer">
+      <p>Share this quiz</p>
+      <div class="share-url" id="share-url"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const LL = { words: 0, acts: 1, gifts: 2, time: 3, touch: 4 };
+const LL_NAMES = ['Words of Affirmation','Acts of Service','Gift Giving','Quality Time','Physical Touch'];
+const LL_EMOJI = ['💬','🛠️','🎁','⏱️','🤗'];
+const LL_TAGLINES = [
+  'You feel most loved when words build you up — a heartfelt text, a compliment, or "I love you" means everything.',
+  'Actions speak louder than words for you. When someone does something to make your life easier, you feel deeply cared for.',
+  `Thoughtful tokens of love speak to your heart. It's not about price — it's about being remembered and known.`,
+  'Undivided, undistracted presence is your love language. Being truly *with* someone is the greatest gift.',
+  'Warmth, closeness, and touch make you feel safe and connected. A hug can say what words cannot.'
+];
+const LL_MEANING = [
+  'You thrive on verbal encouragement, appreciation, and kind words. Harsh criticism or being ignored hurts you deeply. You express love through compliments, love notes, and vocal support.',
+  'You show love by doing — running errands, fixing things, helping without being asked. You feel loved when others step up in practical ways. Laziness or broken promises feel like neglect to you.',
+  `You treasure meaningful objects — not extravagance, but thoughtfulness. Forgetting birthdays or giving impersonal gifts can feel hurtful. You're likely a natural gift-giver who remembers every occasion.`,
+  `You crave connection that's *present* — no phones, no distractions, just genuine togetherness. Cancelled plans or being half-listened to stings deeply. You invest your full self in the people you love.`,
+  'Physical closeness and non-verbal connection ground you in love. Small gestures — a hand on the shoulder, a cuddle — matter enormously. Physical neglect or a cold partner feels isolating to you.'
+];
+const LL_EXAMPLES = [
+  ['Leave a loving note or voice message',`Say "I'm proud of you" and mean it`,'Text just to check in','Give specific, sincere compliments','Say "I love you" often and out loud'],
+  ['Cook a meal without being asked',`Help with a task they're stressed about`,'Take care of something before they notice it needs doing',`Run an errand so they don't have to`,'Follow through — keep every promise'],
+  ['Bring a small gift "just because"','Remember details and surprise them months later','Wrap gifts beautifully — the thought counts','Give something personalised or handmade','Bring back a souvenir from trips'],
+  ['Put the phone away during conversations','Plan a dedicated date with no distractions','Ask "what do you need today?" and actually listen','Share an activity they love, fully engaged',`Linger — don't rush your time together`],
+  ['Offer hugs when they arrive or leave','Hold hands in public','Cuddle on the sofa without agenda','Offer a shoulder rub after a long day','Sit close — physical proximity matters']
+];
+
+const questions = [
+  { q: "After a hard week, what would make you feel most loved?",
+    opts: [["Someone telling you how much you mean to them", LL.words],["A partner handling chores so you can rest", LL.acts],["Receiving a surprise gift", LL.gifts],["A long, screen-free evening together", LL.time],["Extra cuddles and closeness", LL.touch]] },
+  { q: "What tends to hurt the most in a relationship?",
+    opts: [["Being criticised or not appreciated verbally", LL.words],["People not following through or helping out", LL.acts],["Forgotten birthdays or impersonal gestures", LL.gifts],["Feeling like you're not a priority, always rushed", LL.time],["A partner who is emotionally or physically distant", LL.touch]] },
+  { q: "How do you naturally show love to people you care about?",
+    opts: [["Complimenting them and saying how you feel", LL.words],["Doing things to make their life easier", LL.acts],["Giving thoughtful gifts or little surprises", LL.gifts],["Planning special time together", LL.time],["Being physically affectionate", LL.touch]] },
+  { q: "Which gift would mean the most to you?",
+    opts: [["A handwritten letter sharing their feelings", LL.words],["A day where they handle everything so you can relax", LL.acts],["Something small but perfectly chosen for you", LL.gifts],["A full day together with no plans or phones", LL.time],["A long, genuine embrace", LL.touch]] },
+  { q: "What makes you feel truly seen by a partner?",
+    opts: [["When they tell others how proud they are of you", LL.words],["When they notice what needs doing and just do it", LL.acts],["When they give a gift that shows they really know you", LL.gifts],["When they give you their full, undivided attention", LL.time],["When they naturally reach for your hand", LL.touch]] },
+  { q: "In a long-distance relationship, what would you miss most?",
+    opts: [["Daily messages and voice notes", LL.words],["Them helping with your practical life", LL.acts],["Sending and receiving little parcels", LL.gifts],["Long video calls just being together", LL.time],["Any kind of physical presence", LL.touch]] },
+  { q: "Which message would make your day?",
+    opts: [["'You're incredible and I love having you in my life.'", LL.words],["'I sorted your car insurance — one less thing to worry about.'", LL.acts],["'A little something is arriving for you today 🎁'", LL.gifts],["'I cleared my evening. Let's just be together.'", LL.time],["'I just really need a hug from you right now.'", LL.touch]] },
+  { q: "Your partner is away and wants to make you feel loved — what would mean the most?",
+    opts: [["A voice note telling you all the reasons they love you", LL.words],["Arranging a delivery to take care of dinner for you", LL.acts],["A small surprise package in the post", LL.gifts],["Scheduling uninterrupted video call time", LL.time],["Sending something soft or a piece of clothing that smells like them", LL.touch]] },
+  { q: "What do you notice first in a loving relationship?",
+    opts: [["How much they express themselves verbally", LL.words],["How reliably they show up and help", LL.acts],["How thoughtful and generous they are", LL.gifts],["How present and focused they are when you're together", LL.time],["How naturally warm and affectionate they are", LL.touch]] },
+  { q: "Which scenario feels most romantic to you?",
+    opts: [["A partner reciting something they wrote just for you", LL.words],["Coming home to find they've cleaned, cooked, and sorted everything", LL.acts],["Opening a perfectly wrapped, meaningful gift", LL.gifts],["A spontaneous overnight trip, just the two of you", LL.time],["Dancing slowly together with no music needed", LL.touch]] },
+  { q: "When you're feeling low, what helps the most?",
+    opts: [["Hearing 'I'm here for you' and being told you're valued", LL.words],["Someone stepping in to take tasks off your plate", LL.acts],["Receiving flowers or a comfort item", LL.gifts],["Someone sitting with you, fully present, listening", LL.time],["A long hug or someone just holding you", LL.touch]] },
+  { q: "How do you prefer to reconnect after an argument?",
+    opts: [["Talking it through with kind, reassuring words", LL.words],["Seeing them do something helpful to make things better", LL.acts],["A peace offering — a small gift or gesture", LL.gifts],["Spending focused, calm time together", LL.time],["A hug that says 'we're okay'", LL.touch]] },
+  { q: "What makes you feel appreciated at work or in friendships?",
+    opts: [["Verbal recognition — being told you did well", LL.words],["Colleagues or friends pitching in without being asked", LL.acts],["A thank-you gift or card", LL.gifts],["Someone making time specifically for you", LL.time],["A warm pat on the back or a congratulatory hug", LL.touch]] },
+  { q: "Which anniversary gesture would make you happiest?",
+    opts: [["A heartfelt speech or love letter", LL.words],["Your partner arranging everything so you can fully relax", LL.acts],["A sentimental keepsake or piece of jewellery", LL.gifts],["A full weekend away, just the two of you", LL.time],["Staying in, close together, with nowhere to be", LL.touch]] },
+  { q: "What feels like a betrayal of love?",
+    opts: [["Constant criticism or never hearing appreciation", LL.words],["Promises broken, effort never made", LL.acts],["Special occasions forgotten or brushed off", LL.gifts],["Always being distracted or cancelled on", LL.time],["Being avoided, no warmth or touch", LL.touch]] },
+  { q: "Your friend just achieved something big. What's your instinct?",
+    opts: [["Call them and tell them exactly how proud you are", LL.words],["Show up and help them celebrate or prepare", LL.acts],["Drop off a little gift to mark the moment", LL.gifts],["Take them out for a proper celebration, your full attention on them", LL.time],["Give them the biggest hug", LL.touch]] },
+  { q: "During a holiday, what's your favourite kind of memory?",
+    opts: [["Meaningful conversations that go deep", LL.words],["Your partner organising everything so you could just enjoy", LL.acts],["Picking up something special for the people you love", LL.gifts],["Laughing and exploring together without distraction", LL.time],["Falling asleep close, arms around each other", LL.touch]] },
+  { q: "What do you secretly wish your partner did more?",
+    opts: [["Told you how they feel more openly", LL.words],["Noticed what needs doing and did it", LL.acts],["Surprised you with little gifts or treats", LL.gifts],["Made real, undistracted time for just the two of you", LL.time],["Reached for you more — hugs, hand-holding, closeness", LL.touch]] },
+  { q: "Which book title sounds most like your love story?",
+    opts: [["'All the Words I Mean'", LL.words],["'The Things I Did for You'", LL.acts],["'A Thousand Little Tokens'", LL.gifts],["'Just Here, Just Now'", LL.time],["'Hold Me Close'", LL.touch]] },
+  { q: "Finally — when you say 'I feel loved,' what do you picture?",
+    opts: [["Someone telling you exactly why they love you", LL.words],["Someone quietly doing everything so you feel held", LL.acts],["Opening something wrapped just for you", LL.gifts],["Time that belongs to only the two of you", LL.time],["Being held, warmly, with nothing to prove", LL.touch]] }
+];
+
+let currentQ = 0;
+let scores = [0, 0, 0, 0, 0];
+let selected = [];
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  const quiz = document.getElementById('quiz');
+  quiz.style.display = 'flex';
+  buildHearts();
+  renderQuestion();
+}
+
+function buildHearts() {
+  const row = document.getElementById('hearts-row');
+  row.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    const d = document.createElement('div');
+    d.className = 'h-dot';
+    d.id = 'hd-' + i;
+    row.appendChild(d);
+  }
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('q-counter').textContent = `Question ${currentQ + 1} of 20`;
+  document.getElementById('q-title').textContent = q.q;
+  document.getElementById('progress-fill').style.width = ((currentQ + 1) / 20 * 100) + '%';
+  for (let i = 0; i <= currentQ; i++) {
+    const dot = document.getElementById('hd-' + i);
+    if (dot) dot.classList.add('filled');
+  }
+  selected = [];
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const letters = ['A','B','C','D','E'];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.idx = i;
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt[0]}</span>`;
+    list.appendChild(btn);
+  });
+  list.ontouchend = null;
+  list.onclick = null;
+  list.addEventListener('click', handleOptionClick);
+  list.addEventListener('touchend', handleOptionTouch);
+  updateNextBtn();
+}
+
+function handleOptionTouch(e) {
+  const btn = e.target.closest('.option-btn');
+  if (!btn) return;
+  e.preventDefault();
+  toggleOption(btn);
+}
+
+function handleOptionClick(e) {
+  const btn = e.target.closest('.option-btn');
+  if (!btn) return;
+  toggleOption(btn);
+}
+
+function toggleOption(btn) {
+  const idx = parseInt(btn.dataset.idx);
+  const pos = selected.indexOf(idx);
+  if (pos > -1) {
+    selected.splice(pos, 1);
+    btn.classList.remove('selected');
+  } else {
+    if (selected.length >= 2) return;
+    selected.push(idx);
+    btn.classList.add('selected');
+  }
+  updateNextBtn();
+}
+
+function updateNextBtn() {
+  const nb = document.getElementById('next-btn');
+  if (selected.length > 0) {
+    nb.classList.add('active');
+    nb.textContent = currentQ === 19 ? 'See My Result 💗' : 'Next →';
+  } else {
+    nb.classList.remove('active');
+    nb.textContent = 'Next →';
+  }
+}
+
+function nextQuestion() {
+  if (selected.length === 0) return;
+  selected.forEach(idx => {
+    scores[questions[currentQ].opts[idx][1]]++;
+  });
+  currentQ++;
+  if (currentQ >= 20) { showResult(); return; }
+  renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  const res = document.getElementById('result');
+  res.style.display = 'block';
+
+  const top = scores.indexOf(Math.max(...scores));
+  document.getElementById('res-emoji').textContent = LL_EMOJI[top];
+  document.getElementById('res-name').textContent = LL_NAMES[top];
+  document.getElementById('res-tagline').textContent = LL_TAGLINES[top];
+  document.getElementById('res-meaning').textContent = LL_MEANING[top];
+
+  const exList = document.getElementById('res-examples');
+  exList.innerHTML = '';
+  LL_EXAMPLES[top].forEach(ex => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="ex-dot">♥</span><span>${ex}</span>`;
+    exList.appendChild(li);
+  });
+
+  const barsEl = document.getElementById('score-bars-inner');
+  barsEl.innerHTML = '';
+  const total = scores.reduce((a, b) => a + b, 0) || 1;
+  const order = [...scores.map((s,i)=>({s,i}))].sort((a,b)=>b.s-a.s);
+  order.forEach(({s, i}) => {
+    const pct = Math.round(s / total * 100);
+    barsEl.innerHTML += `
+      <div class="score-row">
+        <span class="score-ll-name">${LL_NAMES[i].split(' ').slice(0,2).join(' ')}</span>
+        <div class="score-bar"><div class="score-fill ${i===top?'top':''}" style="width:${pct}%"></div></div>
+        <span class="score-num">${pct}%</span>
+      </div>`;
+  });
+
+  document.getElementById('share-url').textContent = window.location.href;
+  setTimeout(() => {
+    document.querySelectorAll('.score-fill').forEach(el => {
+      el.style.width = el.style.width;
+    });
+  }, 100);
+}
+
+function retake() {
+  currentQ = 0;
+  scores = [0, 0, 0, 0, 0];
+  selected = [];
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('intro').style.display = 'flex';
+}
+
+document.getElementById('start-btn').addEventListener('click', startQuiz);
+document.getElementById('next-btn').addEventListener('click', nextQuestion);
+document.getElementById('retake-btn').addEventListener('click', retake);
+</script>
+</body>
+</html>
